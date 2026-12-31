@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard e-books · Matteo</title>
+<meta name="theme-color" content="#f7f2ea">
+<style>
+  :root{
+    --bg:#f7f2ea; --surface:#ffffff; --text:#1c1917; --muted:#6b6259;
+    --border:#e5dbcf; --primary:#c2410c; --accent:#0f766e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin:0 0 10px}
+  h1{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+  .lede{color:var(--muted);margin:0;max-width:640px}
+  header{margin-bottom:28px}
+  .head-top{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .head-copy{flex:1 1 420px;min-width:0}
+  .corner{
+    flex:0 1 300px;width:100%;max-width:300px;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:18px 20px;
+  }
+  @media (max-width:680px){.corner{max-width:none}}
+  .corner .cap{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .corner h2{font-size:18px;margin:0 0 12px}
+  .corner dl{margin:0;display:grid;gap:8px}
+  .corner .row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+  .corner .row span:first-child{color:var(--muted)}
+  .corner .row span:last-child{font-weight:700}
+  hr.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
+  section{margin-top:36px}
+  h2.sec{font-size:clamp(20px,4vw,26px);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .list{display:grid;gap:10px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;
+  }
+  .task{display:flex;gap:14px;align-items:flex-start}
+  .task input[type=checkbox]{
+    appearance:none;-webkit-appearance:none;flex:0 0 26px;width:26px;height:26px;margin-top:2px;
+    border-radius:999px;border:2px solid #c9bdb0;background:#fff;cursor:pointer;position:relative;
+  }
+  .task input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  .task input[type=checkbox]:checked::after{
+    content:"";position:absolute;left:7px;top:3px;width:7px;height:12px;
+    border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+  }
+  .task .body{flex:1;min-width:0}
+  .task h3{font-size:16px;margin:0 0 3px;font-weight:700}
+  .task p{margin:0;font-size:13.5px;color:var(--muted)}
+  .task.done h3{text-decoration:line-through;color:var(--muted)}
+  .status{
+    flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    white-space:nowrap;padding-top:3px;
+  }
+  .status.ok{color:var(--accent)}
+  .status.stop{color:var(--primary)}
+  .status.live{color:var(--accent)}
+  .run{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+  .run .body{flex:1;min-width:0}
+  .run h3{font-size:16px;margin:0 0 3px;font-weight:700}
+  .run p{margin:0;font-size:13.5px;color:var(--muted)}
+  @media (max-width:560px){
+    .run{flex-direction:column;gap:6px}
+    .status{padding-top:0}
+  }
+  .addbox{
+    border:1.5px solid var(--primary);border-radius:var(--radius);padding:16px 18px;
+    display:flex;gap:14px;align-items:center;margin-top:14px;
+  }
+  .addbox .plus{font-size:24px;line-height:1;color:var(--primary);font-weight:700}
+  .addbox h3{font-size:16px;margin:0 0 2px}
+  .addbox p{margin:0;font-size:13.5px;color:var(--muted)}
+  footer{margin-top:40px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .updated{font-size:12.5px;color:var(--muted);margin-top:4px}
+  button.reset{
+    margin-top:18px;background:none;border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer;
+  }
+  button.reset:hover{color:var(--text);border-color:#c9bdb0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="head-top">
+    <div class="head-copy">
+      <p class="eyebrow">Tableau de bord e-books</p>
+      <h1>E-books : ce que je fais demain</h1>
+      <p class="lede">Coche une ligne dès qu'elle est faite, le site garde tes coches sur ton téléphone et sur ton PC. Pour ajouter une ligne, écris-la-moi dans le chat : je la mets ici tout de suite.</p>
+    </div>
+    <aside class="corner" aria-label="En un coup d'œil">
+      <p class="cap">En un coup d'œil</p>
+      <h2>Jeudi 31 décembre 2026</h2>
+      <hr class="sep">
+      <dl>
+        <div class="row"><span>Comptes Instagram</span><span>4</span></div>
+        <div class="row"><span>E-books créés</span><span>360</span></div>
+        <div class="row"><span>Fiches produit prêtes</span><span>340</span></div>
+        <div class="row"><span>En vente sur Beacons</span><span>2</span></div>
+        <div class="row"><span>Tâches du jour</span><span id="counter">0 / 10</span></div>
+      </dl>
+    </aside>
+  </div>
+</header>
+
+<section aria-labelledby="travail">
+  <h2 class="sec" id="travail">Ce sur quoi je travaille</h2>
+  <p class="sub">Rien ne tourne à l'instant. Voici les discussions qui ont bougé aujourd'hui, de la plus récente à la plus ancienne.</p>
+  <p class="updated">Mis à jour le jeudi 31 décembre à 12h20.</p>
+  <div class="list" style="margin-top:12px">
+    <article class="card run">
+      <div class="body">
+        <h3>E-books cuisine — série</h3>
+        <p>Les 4 e-books du 31 décembre sont recréés (mille-crêpes 88, roulé à la cannelle 89, navarin 88, dosas 83) et leurs fiches produit sont dans le Drive.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 45 min</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Installer les skills marketing, Instagram et vidéo</h3>
+        <p>Les 12 fichiers (PDF, fiches, miniatures) sont posés sur ton PC et vérifiés. Sucrés 01 à 90, Astuces 01 à 76, Petit Prix 01 à 89, Monde 01 à 95.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 40 min</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Installer correctement le dépôt Skycraft</h3>
+        <p>Le test du contrôle de Chrome a réussi. Rien n'est commité ni poussé.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 1 h</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Interface d'appel vocal IA mobile</h3>
+        <p>Aide au partage mise à jour avec « npm run online », et site en ligne redéployé.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 1 h 45</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Site web local — base de départ</h3>
+        <p>Page d'accueil HTML/CSS livrée. Rien de déployé.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 6 h</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Tri des Google Sheets e-books</h3>
+        <p>Les 4 CSV de correspondance ancien / nouveau numéro sont dans le Drive. Aucun fichier e-book renommé.</p>
+      </div>
+      <span class="status ok">Terminé · il y a 11 h 40</span>
+    </article>
+    <article class="card run">
+      <div class="body">
+        <h3>Weglot setup</h3>
+        <p>Traduction React commencée, tour arrêté.</p>
+      </div>
+      <span class="status stop">Arrêté · il y a 1 h 40</span>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="todo">
+  <h2 class="sec" id="todo">Ma to-do list · pour faire avancer les e-books</h2>
+  <p class="sub">Ce que je peux faire de mon côté.</p>
+  <div class="list">
+    <label class="card task">
+      <input type="checkbox" data-task="t-227">
+      <div class="body">
+        <h3>Remettre les 227 à 232 au propre</h3>
+        <p>Mille-crêpes 88, pâte à tartiner 77, navarin 88, dosas 83, roulé à la cannelle 89, tahini 78. Le Drive les a reçus en pages web vides.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-astuces">
+      <div class="body">
+        <h3>Créer les 11 e-books Astuces qui n'ont pas de PDF</h3>
+        <p>Numéros 79 à 89 : pastrami, vin chaud, boba, thés glacés, sirops, infusions, cold brew, cocktails sans alcool, chocolat chaud, eaux aromatisées, bière et hydromel.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-couvertures">
+      <div class="body">
+        <h3>Refaire 22 couvertures de secours</h3>
+        <p>182 à 184, 188 à 190, 194 à 196, 200 à 202, 206 à 211, 214, 218 à 220. La génération d'images remarche.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-doublons">
+      <div class="body">
+        <h3>Trier les 39 fichiers en double</h3>
+        <p>Sucrés 7, Astuces 5, Petit Prix 1, Monde 26 (copies 84 à 95 et photo 192). On les supprime, ou on les ajoute au Sheet.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-serie">
+      <div class="body">
+        <h3>Relancer la série à partir de 233</h3>
+        <p>Rotation Pâtisserie, Astuces, Petit Prix, Monde. Nouvelle idée quand un Sheet est vide.</p>
+      </div>
+    </label>
+  </div>
+</section>
+
+<section aria-labelledby="atoi">
+  <h2 class="sec" id="atoi">À toi · 20 minutes, ça débloque tout</h2>
+  <p class="sub">Ce qui attend une réponse ou une action de ta part.</p>
+  <div class="list">
+    <label class="card task">
+      <input type="checkbox" data-task="t-publier">
+      <div class="body">
+        <h3>Valider le prix à 3 € et publier dans Beacons</h3>
+        <p>340 fiches produit sont prêtes. Deux e-books seulement sont en vente : la madeleine 07 et la tarte aux fraises 39.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-liens">
+      <div class="body">
+        <h3>Me donner les liens d'achat et les mots-clés</h3>
+        <p>Un lien d'achat par compte et le mot-clé du CTA. Sans ça, les vidéos n'envoient personne vers la boutique.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-drive">
+      <div class="body">
+        <h3>Répondre oui ou non pour le renommage du Drive</h3>
+        <p>Environ 900 fichiers portent encore les anciens numéros. Les liens marchent déjà, rien n'est cassé.</p>
+      </div>
+    </label>
+  </div>
+
+  <div class="addbox">
+    <span class="plus">+</span>
+    <div>
+      <h3>Une ligne à ajouter ? Écris-la-moi.</h3>
+      <p>Envoie-la dans le chat. Je l'ajoute ici avec sa case à cocher.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="quand">
+  <h2 class="sec" id="quand">Quand tu veux</h2>
+  <p class="sub">Pas urgent, mais ça range les choses.</p>
+  <div class="list">
+    <label class="card task">
+      <input type="checkbox" data-task="t-menage">
+      <div class="body">
+        <h3>Supprimer la sauvegarde cassée et le doublon vide</h3>
+        <p>La sauvegarde des Carnets Sucrés est vide (#REF!), et un classeur vide traîne dans le Drive.</p>
+      </div>
+    </label>
+    <label class="card task">
+      <input type="checkbox" data-task="t-videos">
+      <div class="body">
+        <h3>Me dire ce que tu penses du deuxième jet des 8 vidéos</h3>
+        <p>Format histoire et format tuto, avec les descriptions et les CTA.</p>
+      </div>
+    </label>
+  </div>
+</section>
+
+<footer>
+  4 comptes : Les Carnets Sucrés · Le Carnet d'Astuces · Cuisine à Petit Prix · Le Tour du Monde en Cuisine
+  <br><button class="reset" type="button" id="reset">Décocher toutes les tâches</button>
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY = 'dashboard-ebooks-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-task]'));
+  var counter = document.getElementById('counter');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ saved = {}; }
+  function paint(){
+    var done = 0;
+    boxes.forEach(function(b){
+      b.checked = !!saved[b.dataset.task];
+      b.closest('.task').classList.toggle('done', b.checked);
+      if (b.checked) done++;
+    });
+    if (counter) counter.textContent = done + ' / 10';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      saved[b.dataset.task] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){}
+      paint();
+    });
+  });
+  var reset = document.getElementById('reset');
+  if (reset) reset.addEventListener('click', function(){
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch(e){}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
